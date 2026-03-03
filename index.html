@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TodayDiet – Diet Plan Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green: #16a34a;
+            --teal: #0d9488;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+            --orange: #ea580c;
+            --pink: #db2777;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        header {
+            text-align: center;
+            padding: 52px 20px 36px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 100px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 440px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ── CONTAINER ── */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* ── FORM GRID ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media(max-width:580px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        input,
+        select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+        }
+
+        select option {
+            background: #ffffff;
+            color: var(--text);
+        }
+
+        /* ── UNIT TOGGLE ── */
+        .unit-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .unit-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .unit-btn.active {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        /* ── SUBMIT ── */
+        .btn-calc {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--green), var(--teal));
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+            margin-top: 8px;
+        }
+
+        .btn-calc:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-calc:active {
+            transform: translateY(0);
+        }
+
+        /* ── RESULTS ── */
+        #results {
+            display: none;
+        }
+
+        /* Stat boxes */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 18px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .stat-box.green::before {
+            background: linear-gradient(90deg, var(--green), var(--teal));
+        }
+
+        .stat-box.blue::before {
+            background: linear-gradient(90deg, var(--blue), var(--purple));
+        }
+
+        .stat-box.orange::before {
+            background: linear-gradient(90deg, var(--orange), var(--pink));
+        }
+
+        .stat-box.purple::before {
+            background: linear-gradient(90deg, var(--purple), var(--pink));
+        }
+
+        .stat-box.teal::before {
+            background: linear-gradient(90deg, var(--teal), var(--blue));
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1;
+        }
+
+        .stat-unit {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Water visual */
+        .water-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.07), rgba(20, 184, 166, 0.07));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .water-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .water-icon-wrap {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        .water-glass {
+            width: 80px;
+            height: 80px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            border-radius: 8px 8px 16px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.6), rgba(20, 184, 166, 0.8));
+            border-radius: 0 0 14px 14px;
+            transition: height 1s ease;
+        }
+
+        .water-info {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .water-amount {
+            font-size: 36px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+
+        .water-desc {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .cups-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .cup {
+            font-size: 22px;
+            cursor: default;
+            transition: transform 0.1s;
+        }
+
+        .cup:hover {
+            transform: scale(1.2);
+        }
+
+        /* Macros */
+        .macro-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media(max-width:480px) {
+            .macro-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .macro-box {
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .macro-box.macro-carb {
+            background: rgba(249, 115, 22, 0.12);
+            border-color: rgba(249, 115, 22, 0.3);
+        }
+
+        .macro-box.macro-prot {
+            background: rgba(59, 130, 246, 0.12);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .macro-box.macro-fat {
+            background: rgba(234, 179, 8, 0.12);
+            border-color: rgba(234, 179, 8, 0.3);
+        }
+
+        .macro-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .macro-box.macro-carb .macro-label {
+            color: var(--orange);
+        }
+
+        .macro-box.macro-prot .macro-label {
+            color: var(--blue);
+        }
+
+        .macro-box.macro-fat .macro-label {
+            color: #eab308;
+        }
+
+        .macro-val {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .macro-box.macro-carb .macro-val {
+            color: var(--orange);
+        }
+
+        .macro-box.macro-prot .macro-val {
+            color: var(--blue);
+        }
+
+        .macro-box.macro-fat .macro-val {
+            color: #eab308;
+        }
+
+        .macro-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Meal plan */
+        .meal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            transition: background 0.2s;
+        }
+
+        .meal-item:hover {
+            background: #f1f5f9;
+        }
+
+        .meal-emoji {
+            font-size: 28px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .meal-info {
+            flex: 1;
+        }
+
+        .meal-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .meal-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .meal-cal {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--green);
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+
+        /* Tips */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media(max-width:480px) {
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tip-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .tip-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .tip-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--muted);
+        }
+
+        .tip-text strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* BMI bar */
+        .bmi-bar-wrap {
+            margin-top: 14px;
+        }
+
+        .bmi-bar-track {
+            height: 10px;
+            border-radius: 100px;
+            background: linear-gradient(90deg, #3b82f6 0%, #22c55e 25%, #eab308 55%, #f97316 75%, #ef4444 100%);
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .bmi-pointer {
+            position: absolute;
+            top: -4px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border: 3px solid #475569;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: left 1s ease;
+        }
+
+        .bmi-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .bmi-category {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 14px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Section title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title span {
+            font-size: 22px;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        /* Animate in */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .anim {
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        .anim-2 {
+            animation: fadeUp 0.5s 0.1s ease both;
+        }
+
+        .anim-3 {
+            animation: fadeUp 0.5s 0.2s ease both;
+        }
+
+        .anim-4 {
+            animation: fadeUp 0.5s 0.3s ease both;
+        }
+
+        .anim-5 {
+            animation: fadeUp 0.5s 0.4s ease both;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 32px 20px 40px;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        .footer-logo {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .footer-credit {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .footer-credit strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="badge">🥗 TodayDiet</div>
+        <h1>TodayDiet Plan Calculator</h1>
+        <p class="sub">Enter your details to get a personalized daily calorie target, hydration goal, macros, and meal
+            plan.</p>
+    </header>
+
+    <div class="container">
+
+        <!-- INPUT FORM -->
+        <div class="card" id="form-card">
+            <p class="card-title">Your Details</p>
+
+            <div class="unit-toggle">
+                <button class="unit-btn active" id="btn-metric" onclick="setUnit('metric')">Metric (kg / cm)</button>
+                <button class="unit-btn" id="btn-imperial" onclick="setUnit('imperial')">Imperial (lb / ft)</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="field">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="e.g. 28" min="10" max="100" />
+                </div>
+                <div class="field">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Metric height -->
+            <div class="grid-2" id="metric-fields" style="margin-bottom:16px">
+                <div class="field">
+                    <label>Height (cm)</label>
+                    <input type="number" id="height-cm" placeholder="e.g. 175" min="100" max="250" />
+                </div>
+                <div class="field">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="weight-kg" placeholder="e.g. 70" min="30" max="300" />
+                </div>
+            </div>
+
+            <!-- Imperial height -->
+            <div class="grid-3" id="imperial-fields" style="margin-bottom:16px; display:none">
+                <div class="field">
+                    <label>Height – Feet</label>
+                    <input type="number" id="height-ft" placeholder="5" min="3" max="8" />
+                </div>
+                <div class="field">
+                    <label>Height – Inches</label>
+                    <input type="number" id="height-in" placeholder="9" min="0" max="11" />
+                </div>
+                <div class="field">
+                    <label>Weight (lb)</label>
+                    <input type="number" id="weight-lb" placeholder="e.g. 154" min="60" max="700" />
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="field">
+                    <label>Activity Level</label>
+                    <select id="activity">
+                        <option value="1.2">Sedentary (little/no exercise)</option>
+                        <option value="1.375">Lightly active (1–3 days/week)</option>
+                        <option value="1.55" selected>Moderately active (3–5 days/week)</option>
+                        <option value="1.725">Very active (6–7 days/week)</option>
+                        <option value="1.9">Super active (physical job + exercise)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Goal</label>
+                    <select id="goal">
+                        <option value="lose">Lose Weight (−500 kcal)</option>
+                        <option value="maintain" selected>Maintain Weight</option>
+                        <option value="gain">Gain Weight (+500 kcal)</option>
+                        <option value="gain-muscle">Build Muscle (+300 kcal)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="field">
+                    <label>Diet Preference</label>
+                    <select id="diet">
+                        <option value="balanced">Balanced</option>
+                        <option value="low-carb">Low Carb / Keto</option>
+                        <option value="high-protein">High Protein</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Health Condition (optional)</label>
+                    <select id="condition">
+                        <option value="none">None</option>
+                        <option value="diabetes">Diabetes</option>
+                        <option value="hypertension">Hypertension</option>
+                        <option value="cholesterol">High Cholesterol</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-calc" onclick="calculate()">Generate My Diet Plan →</button>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="results">
+
+            <!-- Key Stats -->
+            <div class="stats-grid anim">
+                <div class="stat-box green">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-label">Daily Calories</div>
+                    <div class="stat-value" id="r-calories">—</div>
+                    <div class="stat-unit">kcal / day</div>
+                </div>
+                <div class="stat-box blue">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-label">BMR</div>
+                    <div class="stat-value" id="r-bmr">—</div>
+                    <div class="stat-unit">kcal (base rate)</div>
+                </div>
+                <div class="stat-box orange">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-label">BMI</div>
+                    <div class="stat-value" id="r-bmi">—</div>
+                    <div class="stat-unit" id="r-bmi-cat">—</div>
+                </div>
+                <div class="stat-box purple">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-label">Ideal Weight</div>
+                    <div class="stat-value" id="r-ideal">—</div>
+                    <div class="stat-unit">kg</div>
+                </div>
+            </div>
+
+            <!-- BMI bar -->
+            <div class="card anim-2">
+                <div class="section-title"><span>📊</span> BMI Scale</div>
+                <div class="bmi-bar-wrap">
+                    <div class="bmi-bar-track">
+                        <div class="bmi-pointer" id="bmi-pointer" style="left:0%"></div>
+                    </div>
+                    <div class="bmi-labels">
+                        <span>Underweight<br />&lt;18.5</span>
+                        <span>Normal<br />18.5–25</span>
+                        <span>Overweight<br />25–30</span>
+                        <span>Obese<br />&gt;30</span>
+                    </div>
+                    <div class="bmi-category" id="bmi-badge"></div>
+                </div>
+            </div>
+
+            <!-- Water -->
+            <div class="card water-card anim-2">
+                <div class="section-title"><span>💧</span> Daily Water Intake</div>
+                <div class="water-row">
+                    <div class="water-glass">
+                        <div class="water-fill" id="water-fill" style="height:0%"></div>
+                    </div>
+                    <div class="water-info">
+                        <div class="water-amount" id="r-water">—</div>
+                        <div class="water-desc" id="r-water-desc">—</div>
+                        <div class="cups-row" id="cups-row"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Macros -->
+            <div class="card anim-3">
+                <div class="section-title"><span>🧬</span> Daily Macronutrients</div>
+                <div class="macro-row">
+                    <div class="macro-box macro-carb">
+                        <div class="macro-label">Carbohydrates</div>
+                        <div class="macro-val" id="r-carb">—</div>
+                        <div class="macro-sub">grams / day</div>
+                    </div>
+                    <div class="macro-box macro-prot">
+                        <div class="macro-label">Protein</div>
+                        <div class="macro-val" id="r-prot">—</div>
+                        <div class="macro-sub">grams / day</div>
+                    </div>
+                    <div class="macro-box macro-fat">
+                        <div class="macro-label">Healthy Fats</div>
+                        <div class="macro-val" id="r-fat">—</div>
+                        <div class="macro-sub">grams / day</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meal Plan -->
+            <div class="card anim-4">
+                <div class="section-title"><span>🍽️</span> Sample Daily Meal Plan</div>
+                <ul class="meal-list" id="meal-list"></ul>
+            </div>
+
+            <!-- Tips -->
+            <div class="card anim-5">
+                <div class="section-title"><span>💡</span> Personalized Tips</div>
+                <div class="tips-grid" id="tips-grid"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let unitMode = 'metric';
+
+        function setUnit(u) {
+            unitMode = u;
+            document.getElementById('btn-metric').classList.toggle('active', u === 'metric');
+            document.getElementById('btn-imperial').classList.toggle('active', u === 'imperial');
+            document.getElementById('metric-fields').style.display = u === 'metric' ? 'grid' : 'none';
+            document.getElementById('imperial-fields').style.display = u === 'imperial' ? 'grid' : 'none';
+        }
+
+        function calculate() {
+            const age = parseFloat(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+            const diet = document.getElementById('diet').value;
+            const condition = document.getElementById('condition').value;
+
+            let weightKg, heightCm;
+
+            if (unitMode === 'metric') {
+                heightCm = parseFloat(document.getElementById('height-cm').value);
+                weightKg = parseFloat(document.getElementById('weight-kg').value);
+            } else {
+                const ft = parseFloat(document.getElementById('height-ft').value) || 0;
+                const inch = parseFloat(document.getElementById('height-in').value) || 0;
+                heightCm = (ft * 12 + inch) * 2.54;
+                weightKg = parseFloat(document.getElementById('weight-lb').value) / 2.2046;
+            }
+
+            if (!age || !heightCm || !weightKg || isNaN(activity)) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // ── BMR (Mifflin-St Jeor) ──
+            let bmr;
+            if (gender === 'male') {
+                bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + 5;
+            } else {
+                bmr = 10 * weightKg + 6.25 * heightCm - 5 * age - 161;
+            }
+
+            // ── TDEE ──
+            let tdee = bmr * activity;
+
+            // ── Goal adjustment ──
+            let calories;
+            if (goal === 'lose') calories = tdee - 500;
+            else if (goal === 'gain') calories = tdee + 500;
+            else if (goal === 'gain-muscle') calories = tdee + 300;
+            else calories = tdee;
+            calories = Math.max(1200, Math.round(calories));
+
+            // ── BMI ──
+            const bmi = weightKg / Math.pow(heightCm / 100, 2);
+            let bmiCat, bmiColor;
+            if (bmi < 18.5) { bmiCat = 'Underweight'; bmiColor = '#3b82f6'; }
+            else if (bmi < 25) { bmiCat = 'Normal Weight'; bmiColor = '#22c55e'; }
+            else if (bmi < 30) { bmiCat = 'Overweight'; bmiColor = '#eab308'; }
+            else { bmiCat = 'Obese'; bmiColor = '#ef4444'; }
+
+            // BMI pointer (clamp 10–50 → 0–100%)
+            const bmiPct = Math.min(100, Math.max(0, ((bmi - 10) / 40) * 100));
+
+            // ── Ideal weight (Devine) ──
+            let ideal;
+            if (gender === 'male') ideal = 50 + 2.3 * ((heightCm / 2.54) - 60);
+            else ideal = 45.5 + 2.3 * ((heightCm / 2.54) - 60);
+            ideal = Math.max(30, Math.round(ideal));
+
+            // ── Water (ml) ── weight × 35 + 350 per 30 min exercise approx
+            const waterMl = Math.round(weightKg * 35);
+            const waterL = (waterMl / 1000).toFixed(1);
+            const cups = Math.round(waterMl / 240);
+
+            // ── Macros ──
+            let carbPct, protPct, fatPct;
+            if (diet === 'low-carb') { carbPct = 0.10; protPct = 0.35; fatPct = 0.55; }
+            else if (diet === 'high-protein') { carbPct = 0.35; protPct = 0.40; fatPct = 0.25; }
+            else { carbPct = 0.50; protPct = 0.25; fatPct = 0.25; }
+
+            const carbG = Math.round((calories * carbPct) / 4);
+            const protG = Math.round((calories * protPct) / 4);
+            const fatG = Math.round((calories * fatPct) / 9);
+
+            // ── Meal plan ──
+            const meals = buildMealPlan(diet, condition, calories);
+
+            // ── Tips ──
+            const tips = buildTips(goal, condition, diet, bmiCat);
+
+            // ─────────────── Render ───────────────
+            document.getElementById('r-calories').textContent = calories.toLocaleString();
+            document.getElementById('r-bmr').textContent = Math.round(bmr).toLocaleString();
+            document.getElementById('r-bmi').textContent = bmi.toFixed(1);
+            document.getElementById('r-bmi-cat').textContent = bmiCat;
+            document.getElementById('r-ideal').textContent = ideal;
+
+            // BMI bar
+            setTimeout(() => {
+                document.getElementById('bmi-pointer').style.left = bmiPct + '%';
+            }, 300);
+            const badge = document.getElementById('bmi-badge');
+            badge.textContent = bmiCat;
+            badge.style.background = bmiColor + '33';
+            badge.style.color = bmiColor;
+            badge.style.border = '1px solid ' + bmiColor + '66';
+
+            // Water
+            document.getElementById('r-water').textContent = waterL + ' L';
+            document.getElementById('r-water-desc').textContent =
+                `About ${cups} cups of water per day. Sip regularly — don't wait until thirsty!`;
+            const cupsRow = document.getElementById('cups-row');
+            cupsRow.innerHTML = '';
+            for (let i = 0; i < Math.min(cups, 12); i++) {
+                const c = document.createElement('span');
+                c.className = 'cup'; c.textContent = '🥤';
+                cupsRow.appendChild(c);
+            }
+            setTimeout(() => {
+                const pct = Math.min(100, (waterL / 4) * 100);
+                document.getElementById('water-fill').style.height = pct + '%';
+            }, 400);
+
+            // Macros
+            document.getElementById('r-carb').textContent = carbG + 'g';
+            document.getElementById('r-prot').textContent = protG + 'g';
+            document.getElementById('r-fat').textContent = fatG + 'g';
+
+            // Meal plan
+            const ml = document.getElementById('meal-list');
+            ml.innerHTML = '';
+            meals.forEach(m => {
+                const li = document.createElement('li');
+                li.className = 'meal-item';
+                li.innerHTML = `
+        <div class="meal-emoji">${m.emoji}</div>
+        <div class="meal-info">
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-desc">${m.desc}</div>
+        </div>
+        <div class="meal-cal">~${m.cal} kcal</div>`;
+                ml.appendChild(li);
+            });
+
+            // Tips
+            const tg = document.getElementById('tips-grid');
+            tg.innerHTML = '';
+            tips.forEach(t => {
+                const d = document.createElement('div');
+                d.className = 'tip-item';
+                d.innerHTML = `<div class="tip-icon">${t.icon}</div><div class="tip-text"><strong>${t.title}</strong>${t.desc}</div>`;
+                tg.appendChild(d);
+            });
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // ─── Meal plans ─────────────────────────────────
+        function buildMealPlan(diet, cond, kcal) {
+            const ratio = kcal / 2000;
+            const plans = {
+                balanced: [
+                    { emoji: '🌅', name: 'Breakfast', cal: Math.round(400 * ratio), desc: '2 scrambled eggs, whole wheat toast, 1 banana, black coffee or green tea' },
+                    { emoji: '🍎', name: 'Morning Snack', cal: Math.round(150 * ratio), desc: '1 apple + a small handful of almonds (15g)' },
+                    { emoji: '🍱', name: 'Lunch', cal: Math.round(600 * ratio), desc: 'Grilled chicken breast with brown rice, steamed broccoli & carrots, side salad with olive oil dressing' },
+                    { emoji: '🥜', name: 'Afternoon Snack', cal: Math.round(200 * ratio), desc: 'Greek yogurt (150g) with a drizzle of honey and mixed berries' },
+                    { emoji: '🌙', name: 'Dinner', cal: Math.round(550 * ratio), desc: 'Baked salmon (150g), quinoa, roasted sweet potato, mixed greens' },
+                    { emoji: '🌙', name: 'Evening (optional)', cal: Math.round(100 * ratio), desc: 'Warm low-fat milk or a small square of dark chocolate' },
+                ],
+                'low-carb': [
+                    { emoji: '🌅', name: 'Breakfast', cal: Math.round(450 * ratio), desc: '3-egg omelette with spinach, cheese & avocado. Black coffee.' },
+                    { emoji: '🥑', name: 'Morning Snack', cal: Math.round(120 * ratio), desc: 'Celery sticks with almond butter' },
+                    { emoji: '🥗', name: 'Lunch', cal: Math.round(600 * ratio), desc: 'Large grilled chicken salad with olive oil, feta, olives, cherry tomatoes. No croutons.' },
+                    { emoji: '🧀', name: 'Afternoon Snack', cal: Math.round(150 * ratio), desc: 'Cheese cubes and cucumber slices' },
+                    { emoji: '🥩', name: 'Dinner', cal: Math.round(600 * ratio), desc: 'Pan-seared steak or salmon, asparagus, cauliflower rice, butter sauce' },
+                ],
+                'high-protein': [
+                    { emoji: '🌅', name: 'Breakfast', cal: Math.round(500 * ratio), desc: 'Protein shake (30g whey), 3 egg whites + 1 whole egg, oats with banana' },
+                    { emoji: '🍗', name: 'Morning Snack', cal: Math.round(200 * ratio), desc: 'Boiled chicken breast (100g) + rice cake' },
+                    { emoji: '🥩', name: 'Lunch', cal: Math.round(650 * ratio), desc: '200g lean beef / tuna steak, steamed brown rice, broccoli, mixed beans' },
+                    { emoji: '🥛', name: 'Afternoon Snack', cal: Math.round(220 * ratio), desc: 'Cottage cheese (200g) with pineapple chunks' },
+                    { emoji: '🍽️', name: 'Dinner', cal: Math.round(550 * ratio), desc: 'Grilled chicken (180g), lentil soup, baked potato, salad' },
+                    { emoji: '🌙', name: 'Post-Dinner', cal: Math.round(130 * ratio), desc: 'Casein protein shake or low-fat Greek yogurt' },
+                ],
+                vegetarian: [
+                    { emoji: '🌅', name: 'Breakfast', cal: Math.round(400 * ratio), desc: 'Smoothie bowl: blended banana+oats+milk, topped with seeds & berries' },
+                    { emoji: '🥜', name: 'Morning Snack', cal: Math.round(150 * ratio), desc: 'Mixed nuts (30g) and a pear' },
+                    { emoji: '🫘', name: 'Lunch', cal: Math.round(600 * ratio), desc: 'Lentil dal with brown rice, sautéed spinach, cucumber raita' },
+                    { emoji: '🧃', name: 'Afternoon Snack', cal: Math.round(180 * ratio), desc: 'Hummus (4 tbsp) with carrot sticks and bell pepper strips' },
+                    { emoji: '🥘', name: 'Dinner', cal: Math.round(550 * ratio), desc: 'Chickpea & vegetable curry, whole wheat chapati, side salad' },
+                    { emoji: '🌙', name: 'Evening', cal: Math.round(120 * ratio), desc: 'Warm turmeric milk (haldi doodh)' },
+                ],
+                vegan: [
+                    { emoji: '🌅', name: 'Breakfast', cal: Math.round(420 * ratio), desc: 'Overnight oats with almond milk, chia seeds, flaxseed, mixed berries' },
+                    { emoji: '🍌', name: 'Morning Snack', cal: Math.round(160 * ratio), desc: 'Banana + 2 tbsp peanut butter' },
+                    { emoji: '🥙', name: 'Lunch', cal: Math.round(600 * ratio), desc: 'Tofu stir-fry with quinoa, edamame, broccoli, sesame sauce' },
+                    { emoji: '🥜', name: 'Afternoon Snack', cal: Math.round(150 * ratio), desc: 'Trail mix (cashews, dried cranberries, pumpkin seeds)' },
+                    { emoji: '🍲', name: 'Dinner', cal: Math.round(560 * ratio), desc: 'Black bean tacos (corn tortillas), guacamole, salsa, lime' },
+                    { emoji: '🌙', name: 'Evening', cal: Math.round(110 * ratio), desc: 'Golden oat milk latte' },
+                ],
+            };
+            return plans[diet] || plans.balanced;
+        }
+
+        // ─── Tips ───────────────────────────────────────
+        function buildTips(goal, condition, diet, bmiCat) {
+            const base = [
+                { icon: '⏰', title: 'Meal Timing', desc: 'Eat every 3–4 hours to keep metabolism active and prevent overeating.' },
+                { icon: '🚶', title: 'Stay Active', desc: 'Even a 30-min walk boosts calorie burn and improves insulin sensitivity.' },
+                { icon: '😴', title: 'Prioritize Sleep', desc: '7–9 hours of sleep regulates hunger hormones (leptin & ghrelin).' },
+                { icon: '🧘', title: 'Manage Stress', desc: 'Chronic stress raises cortisol, leading to fat storage — especially belly fat.' },
+            ];
+            if (goal === 'lose')
+                base.push({ icon: '📉', title: 'Calorie Deficit', desc: 'Track meals with an app. Small 300–500 kcal deficit is safest for fat loss.' });
+            if (goal === 'gain' || goal === 'gain-muscle')
+                base.push({ icon: '💪', title: 'Strength Training', desc: 'Lift weights 3–4×/week to ensure calorie surplus builds muscle, not just fat.' });
+            if (condition === 'diabetes')
+                base.push({ icon: '🩸', title: 'Blood Sugar', desc: 'Avoid refined carbs. Eat low-GI foods. Monitor glucose after meals.' });
+            if (condition === 'hypertension')
+                base.push({ icon: '❤️', title: 'Sodium Limit', desc: 'Aim for <2,300mg sodium/day. Avoid processed foods and restaurant meals.' });
+            if (condition === 'cholesterol')
+                base.push({ icon: '🫀', title: 'Healthy Fats', desc: 'Choose olive oil, avocado, nuts. Avoid trans fats and fried foods.' });
+            if (bmiCat === 'Underweight')
+                base.push({ icon: '🥣', title: 'Nutrient Density', desc: 'Focus on calorie-dense whole foods like nuts, seeds, dried fruit, and legumes.' });
+            return base.slice(0, 8);
+        }
+    </script>
+
+    <footer>
+        <div class="footer-logo">🥗 TodayDiet</div>
+        <p class="footer-credit">Designed &amp; created by <strong>Nishad Thoppil Kareem</strong> &mdash; &copy; 2026
+            TodayDiet. All rights reserved.</p>
+    </footer>
+
+</body>
+
+</html>
